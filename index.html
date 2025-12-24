@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DJ Lighting Simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    background:black;
+    font-family:'Segoe UI',sans-serif;
+    overflow:hidden;
+}
+
+/* ===== TOP BAR ===== */
+#top-bar{
+    height:50px;
+    display:flex;
+    align-items:center;
+    justify-content:space-around;
+    background:rgba(20,20,20,0.75);
+    backdrop-filter:blur(10px);
+    border-bottom:2px solid #ff0077;
+    color:white;
+    font-size:13px;
+}
+
+#top-bar b{
+    color:#ff0077;
+    letter-spacing:1px;
+}
+
+/* CONTROLS */
+select,input,button{
+    padding:6px 10px;
+    border-radius:6px;
+    border:none;
+    font-size:13px;
+    outline:none;
+}
+
+button{
+    background:#ff0077;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#ff3399;
+}
+
+/* ===== LIGHT AREA ===== */
+#light{
+    height:calc(100vh - 50px);
+    width:100%;
+    transition:background-color 0.4s linear;
+}
+
+/* Hide controls in fullscreen */
+:fullscreen #top-bar{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="top-bar">
+    <b>DJ LIGHTING SIMULATOR</b>
+
+    <select id="mode">
+        <option value="dynamic">Dynamic</option>
+        <option value="fixed">Fixed</option>
+    </select>
+
+    <input type="number" id="speed" value="1" min="0.1" step="0.1">
+
+    <select id="color">
+        <option value="#FF0000">Red</option>
+        <option value="#00FF00">Green</option>
+        <option value="#0000FF">Blue</option>
+        <option value="#FFFF00">Yellow</option>
+        <option value="#FF00FF">Magenta</option>
+        <option value="#00FFFF">Cyan</option>
+        <option value="#FFA500">Orange</option>
+        <option value="#FF1493">Neon Pink</option>
+        <option value="#7FFF00">Neon Green</option>
+        <option value="#00CED1">Electric Cyan</option>
+    </select>
+
+    <button onclick="goFull()">FULLSCREEN</button>
+</div>
+
+<div id="light"></div>
+
+<script>
+const light=document.getElementById("light");
+const mode=document.getElementById("mode");
+const speed=document.getElementById("speed");
+const color=document.getElementById("color");
+
+const colors=[
+"#FF0000","#00FF00","#0000FF","#FFFF00","#FF00FF",
+"#00FFFF","#FFA500","#FF1493","#7FFF00","#00CED1"
+];
+
+let timer=null;
+
+function randColor(){
+    return colors[Math.floor(Math.random()*colors.length)];
+}
+
+function start(){
+    clearInterval(timer);
+    if(mode.value==="fixed"){
+        light.style.background=color.value;
+    }else{
+        timer=setInterval(()=>{
+            light.style.background=randColor();
+        },speed.value*1000);
+    }
+}
+
+function goFull(){
+    if(!document.fullscreenElement){
+        document.documentElement.requestFullscreen();
+    }
+}
+
+/* YouTube-style FULLSCREEN KEY */
+document.addEventListener("keydown",e=>{
+    if(e.key==="f" || e.key==="F"){
+        goFull();
+    }
+});
+
+mode.onchange=start;
+speed.oninput=start;
+color.onchange=start;
+
+start();
+</script>
+
+</body>
+</html>
